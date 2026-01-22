@@ -1,0 +1,32 @@
+﻿@model BankingSystem.ViewModel.LoginViewModel
+
+<form asp-controller="Account"" asp-action="Register" method="post">
+    <input type="hidden" asp-for="ReturnUrl" />
+
+    <div class="mb-3">
+        <label for="exampleFormControlInput1" class="form-label" asp-for="Email"></label>
+        <input asp-for="Email" type="email" class="form-control" id="exampleFormControlInput1">
+        <span asp-validation-for="Email" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label for="exampleFormControlInput1" class="form-label" asp-for="Name"></label>
+        <input asp-for="Name" class="form-control" id="exampleFormControlInput1">
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label for="exampleFormControlInput1" class="form-label" asp-for="Surname"></label>
+        <input asp-for="Surname" class="form-control" id="exampleFormControlInput1">
+        <span asp-validation-for="Surname" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label for="exampleFormControlInput1" class="form-label" asp-for="PhoneNumber"></label>
+        <input asp-for="PhoneNumber" class="form-control" id="exampleFormControlInput1">
+        <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label for="exampleFormControlInput1" class="form-label" asp-for="Password"></label>
+        <input asp-for="Password" type="password" class="form-control" id="exampleFormControlInput1">
+        <span asp-validation-for="Password" class="text-danger"></span>
+    </div>
+    <button type="submit" class="btn btn-secondary">Registrar</button>
+</form>

@@ -1,0 +1,17 @@
+﻿@model BankingSystem.ViewModel.LoginViewModel
+
+<form asp-controller="Account" " asp-action="Login" method="post">
+    <input type="hidden" asp-for="ReturnUrl" />
+
+    <div class="mb-3">
+        <label for="exampleFormControlInput1" class="form-label" asp-for="Email"></label>
+        <input asp-for="Email" type="email" class="form-control" id="exampleFormControlInput1">
+        <span asp-validation-for="Email" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label for="exampleFormControlInput1" class="form-label" asp-for="Password"></label>
+        <input asp-for="Password" type="password" class="form-control" id="exampleFormControlInput1">
+        <span asp-validation-for="Password" class="text-danger"></span>
+    </div>
+    <button type="submit" class="btn btn-secondary">Entrar</button>
+</form>
