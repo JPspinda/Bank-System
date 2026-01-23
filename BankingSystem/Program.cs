@@ -28,6 +28,7 @@ builder.Services.Configure<IdentityOptions>(options =>
 });
 
 builder.Services.AddTransient<IBankAccountRepositorie, BankAccountRepositorie>();
+builder.Services.AddTransient<ITransactionRepositorie, TransactionRepositorie>();
 
 builder.Services.AddControllersWithViews();
 

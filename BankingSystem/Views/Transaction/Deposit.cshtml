@@ -1,0 +1,55 @@
+﻿@model BankingSystem.Models.Transaction
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <a asp-controller="Dashboard" asp-action="BankAccount" asp-route-bankAccountId="@ViewBag.BankAccountId" class="btn btn-link text-decoration-none text-muted mb-3 p-0">
+                <i class="bi bi-arrow-left"></i> Back to Account
+            </a>
+
+            <div class="card border-0 shadow-lg rounded-4">
+                <div class="card-body p-4 p-md-5">
+                    <div class="text-center mb-4">
+                        <div class="bg-success bg-opacity-10 text-success rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                            <i class="bi bi-cash-stack fs-2"></i>
+                        </div>
+                        <h2 class="fw-bold">Make a Deposit</h2>
+                        <p class="text-muted">Funds will be available immediately</p>
+                    </div>
+
+                    <form method="post" asp-controller="Transaction" asp-action="Deposit">
+                        <input type="hidden" name="bankAccountId" value="@ViewBag.BankAccountId" />
+
+                        <div class="mb-3">
+                            <label asp-for="Amount" class="form-label fw-semibold">Amount to Deposit</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white border-end-0">$</span>
+                                <input asp-for="Amount" type="number" step="0.01" class="form-control border-start-0 ps-0" placeholder="0.00" required />
+                            </div>
+                            <span asp-validation-for="Amount" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="Description" class="form-label fw-semibold">Description (Optional)</label>
+                            <textarea asp-for="Description" class="form-control" rows="3" placeholder="e.g., Monthly Savings"></textarea>
+                            <span asp-validation-for="Description" class="text-danger small"></span>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-success btn-lg py-3 fw-bold rounded-3">
+                                Confirm Deposit
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="text-center mt-4">
+                <p class="small text-muted">
+                    <i class="bi bi-shield-lock-fill me-1"></i>
+                    Secure transaction processed by SecureBank
+                </p>
+            </div>
+        </div>
+    </div>
+</div>

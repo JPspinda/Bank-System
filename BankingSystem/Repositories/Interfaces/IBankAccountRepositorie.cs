@@ -10,6 +10,8 @@ namespace BankingSystem.Repositories.Interfaces
 
         BankingAccount GetAccountById(int account);
 
-        void Deposit(int accountId, decimal amount);
+        void DisableAccount(int accountId);
+
+        void Deposit(int bankAccountId, Transaction transaction);
     }
 }

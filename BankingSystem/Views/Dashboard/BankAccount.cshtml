@@ -1,4 +1,5 @@
-﻿@model BankingSystem.Models.BankingAccount
+﻿@using BankingSystem.Enums;
+@model BankingSystem.Models.BankingAccount
 
 <div class="container py-4">
     <nav aria-label="breadcrumb" class="mb-4">
@@ -31,22 +32,85 @@
                             <i class="bi bi-bank2 fs-1 opacity-50"></i>
                         </div>
 
-                        <h2 class="display-4 fw-bold mb-0">@Model.Balance.ToString("C")</h2>
-                        <p class="mb-0 opacity-75">Available Balance</p>
+                        <div class="row align-items-end">
+                            <div class="col-sm-8">
+                                <h2 class="display-4 fw-bold mb-0">@Model.Balance.ToString("C")</h2>
+                                <p class="mb-0 opacity-75">Available Balance</p>
+                            </div>
+
+                            @if (Model.AccountType == BankingSystem.Enums.AccountType.Checking)
+                            {
+                                <div class="col-sm-4 text-sm-end mt-3 mt-sm-0">
+                                    <div class="p-2 rounded-3 bg-white bg-opacity-10 border border-white border-opacity-25">
+                                        <small class="d-block opacity-75 fw-bold text-uppercase" style="font-size: 0.7rem;">Credit Limit</small>
+                                        <span class="fs-5 fw-bold">@Model.CreditLimit.ToString("C")</span>
+                                    </div>
+                                </div>
+                            }
+                        </div>
                     </div>
                 </div>
 
+                @* Recent Activity Card *@
                 <div class="card border-0 shadow-sm rounded-4">
                     <div class="card-header bg-transparent border-0 pt-4 px-4 d-flex justify-content-between align-items-center">
                         <h5 class="fw-bold mb-0">Recent Activity</h5>
                         <a asp-controller="Transitions" asp-action="SeeTransitions" asp-route-id="@Model.BankingAccountId" class="btn btn-sm btn-light rounded-pill px-3">View All</a>
                     </div>
-                    <div class="card-body p-4">
-                        @* This is where you will eventually loop through transitions *@
-                        <div class="text-center py-5">
-                            <i class="bi bi-clock-history fs-1 text-muted opacity-25"></i>
-                            <p class="text-muted mt-2">No recent transactions to show.</p>
-                        </div>
+                    <div class="card-body p-0">
+                        @* Removed padding for a flush table look *@
+                        @if (Model.Transactions == null || !Model.Transactions.Any())
+                        {
+                            <div class="text-center py-5">
+                                <i class="bi bi-clock-history fs-1 text-muted opacity-25"></i>
+                                <p class="text-muted mt-2">No recent transactions to show.</p>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="table-responsive">
+                                <table class="table table-hover align-middle mb-0">
+                                    <thead class="table-light">
+                                        <tr class="small text-uppercase text-muted">
+                                            <th class="ps-4">Description</th>
+                                            <th>Date</th>
+                                            <th class="text-end pe-4">Amount</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var transaction in Model.Transactions.OrderByDescending(t => t.TransactionDate).Take(5))
+                                        {
+                                            <tr>
+                                                <td class="ps-4">
+                                                    <div class="d-flex align-items-center">
+                                                        <div class="rounded-circle bg-light p-2 me-3 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                                                            @if (transaction.Amount > 0)
+                                                            {
+                                                                <i class="bi bi-arrow-down-left text-success"></i>
+                                                            }
+                                                            else
+                                                            {
+                                                                <i class="bi bi-arrow-up-right text-danger"></i>
+                                                            }
+                                                        </div>
+                                                        <div>
+                                                            <div class="fw-bold">@transaction.Description</div>
+                                                            <div class="small text-muted">@transaction.TransactionType</div>
+                                                        </div>
+                                                    </div>
+                                                </td>
+                                                <td class="small text-muted">
+                                                    @transaction.TransactionDate.ToString("MMM dd, yyyy")
+                                                </td>
+                                                <td class="text-end pe-4 fw-bold @(transaction.Amount > 0 ? "text-success" : "text-danger")">
+                                                    @(transaction.Amount > 0 ? "+" : "")@transaction.Amount.ToString("C")
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
                     </div>
                 </div>
             </div>
@@ -57,14 +121,15 @@
                         <h5 class="fw-bold mb-4">Quick Actions</h5>
 
                         <div class="d-grid gap-3">
-                            <button class="btn btn-outline-primary btn-lg py-3 rounded-3 text-start d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#depositModal">
-                                <i class="bi bi-plus-square me-3 fs-4"></i>
-                                <div>
-                                    <div class="fw-bold">Deposit</div>
-                                    <div class="small text-muted">Add funds to account</div>
-                                </div>
-                            </button>
-
+                            <a asp-controller="Transaction" asp-action="Deposit" asp-route-bankAccountId="@Model.BankingAccountId">
+                                <button class="btn btn-outline-primary btn-lg py-3 rounded-3 text-start d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#depositModal">
+                                    <i class="bi bi-plus-square me-3 fs-4"></i>
+                                    <div>
+                                        <div class="fw-bold">Deposit</div>
+                                        <div class="small text-muted">Add funds to account</div>
+                                    </div>
+                                </button>
+                            </a>
                             <button class="btn btn-outline-primary btn-lg py-3 rounded-3 text-start d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#transferModal">
                                 <i class="bi bi-arrow-right-circle me-3 fs-4"></i>
                                 <div>
@@ -73,13 +138,17 @@
                                 </div>
                             </button>
 
-                            <button class="btn btn-outline-danger btn-lg py-3 rounded-3 text-start d-flex align-items-center">
-                                <i class="bi bi-slash-circle me-3 fs-4"></i>
-                                <div>
-                                    <div class="fw-bold">Freeze Card</div>
-                                    <div class="small text-muted">Disable account temporarily</div>
-                                </div>
-                            </button>
+                            <form method="post" asp-controller="Dashboard" asp-action="DisableAccount">
+                                <input type="hidden" name="bankAccountId" value="@Model.BankingAccountId" />
+
+                                <button type="submit" class="btn btn-outline-danger btn-lg py-3 rounded-3 text-start d-flex align-items-center">
+                                    <i class="bi bi-slash-circle me-3 fs-4"></i>
+                                    <div>
+                                        <div class="fw-bold">Freeze Card</div>
+                                        <div class="small text-muted">Disable account temporarily</div>
+                                    </div>
+                                </button>
+                            </form>
                         </div>
                     </div>
                 </div>

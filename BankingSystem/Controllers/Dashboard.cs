@@ -47,11 +47,18 @@ namespace BankingSystem.Controllers
                 var account = _bankAccountRepositorie.GetAccountById(bankAccountId);
                 return View(account);
             }
-            catch (AccountNotFoundException ex)
+            catch (AccountException ex)
             {
                 ModelState.AddModelError("Exception", ex.Message);
                 return View(); 
             }
+        }
+
+        [HttpPost]
+        public IActionResult DisableAccount(int bankAccountId)
+        {
+            _bankAccountRepositorie.DisableAccount(bankAccountId);
+            return RedirectToAction(nameof(AllAccounts));
         }
     }
 }
