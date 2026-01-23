@@ -30,22 +30,33 @@ namespace BankingSystem.Controllers
         [HttpPost]
         public async Task<IActionResult> Login(LoginViewModel loginVM)
         {
-            var user = await _userManager.FindByEmailAsync(loginVM.Email);
-
-            if (user != null)
+            if(loginVM.Email == null)
             {
-                var result = await _signInManager.PasswordSignInAsync(user, loginVM.Password, false, false); //os parâmetros 
-                if (result.Succeeded)
-                {
-                    if (string.IsNullOrEmpty(loginVM.ReturnUrl))
-                    {
-                        return RedirectToAction("Index", "Home");
-                    }
-                    return Redirect(loginVM.ReturnUrl);
-                }
+                ModelState.AddModelError("Registro", "Please enter with your email");
+
+                return View(loginVM);
             }
 
-            ModelState.AddModelError("Registro", "Falha ao realizar o login");
+            var user = await _userManager.FindByEmailAsync(loginVM.Email);
+
+            // Diagnóstico rápido antes de chamar PasswordSignInAsync
+            if (user == null)
+            {
+                ModelState.AddModelError("Registro", "User not found");
+                return View(loginVM);
+            }
+
+            var result = await _signInManager.PasswordSignInAsync(user, loginVM.Password, false, false); //os parâmetros 
+            if (result.Succeeded)
+            {
+                if (string.IsNullOrEmpty(loginVM.ReturnUrl))
+                {
+                    return RedirectToAction("Index", "Home");
+                }
+                return Redirect(loginVM.ReturnUrl);
+            }
+
+            ModelState.AddModelError("Registro", "Wrong password, please try again");
 
             return View(loginVM);
         }
@@ -59,45 +70,53 @@ namespace BankingSystem.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Register(LoginViewModel registroVM)
         {
-            if (ModelState.IsValid)
+
+            // Gera username: primeira letra do nome + sobrenome
+            var primeiro = registroVM.Name?.Trim();
+            var sobrenome = registroVM.Surname?.Trim();
+
+            string username = "";
+
+            if (!string.IsNullOrEmpty(primeiro) && !string.IsNullOrEmpty(sobrenome))
             {
-                // Gera username: primeira letra do nome + sobrenome
-                var primeiro = registroVM.Name?.Trim();
-                var sobrenome = registroVM.Surname?.Trim();
-
-                string username = "";
-
-                if (!string.IsNullOrEmpty(primeiro) && !string.IsNullOrEmpty(sobrenome))
-                {
-                    username = (primeiro[0] + sobrenome.Replace(" ", "")).ToLower();
-                }
-                else
-                {
-                    ModelState.AddModelError("Registro", "Nome e sobrenome são obrigatórios para gerar o nome de usuário.");
-                    return View(registroVM);
-                }
-
-                var user = new User
-                {
-                    UserName = username,
-                    Name = registroVM.Name,
-                    Surname = registroVM.Surname,
-                    Email = registroVM.Email,
-                    PhoneNumber = registroVM.PhoneNumber
-                };
-                var result = await _userManager.CreateAsync(user, registroVM.Password);
-
-                if (result.Succeeded)
-                {
-                    return RedirectToAction("Index", "Home");
-                }
-                else
-                {
-                    ModelState.AddModelError("Registro", "Falha ao registrar usuário");
-                }
+                username = (primeiro[0] + sobrenome.Replace(" ", "")).ToLower();
+            }
+            else
+            {
+                ModelState.AddModelError("Registro", "Name and surname are require for the username");
+                return View(registroVM);
             }
 
+            var user = new User
+            {
+                UserName = username,
+                Name = registroVM.Name,
+                Surname = registroVM.Surname,
+                Email = registroVM.Email,
+                PhoneNumber = registroVM.PhoneNumber
+            };
+            var result = await _userManager.CreateAsync(user, registroVM.Password);
+
+            if (result.Succeeded)
+            {
+                return RedirectToAction("Index", "Home");
+            }
+            else
+            {
+                ModelState.AddModelError("Registro", "Cannot register user");
+            }
+
+
             return View(registroVM);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Logout()
+        {
+            //HttpContext.Session.Clear();// Limpa a sessão atual
+            HttpContext.User = null; // Limpa o usuário autenticado no contexto HTTP
+            await _signInManager.SignOutAsync();
+            return RedirectToAction("Index", "Home");
         }
     }
 }

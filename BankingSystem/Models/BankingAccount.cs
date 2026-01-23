@@ -12,5 +12,6 @@ namespace BankingSystem.Models
 
         [Column(TypeName = "decimal(18,2)")]
         public decimal Balance { get; set; }
+        public bool IsActive { get; set; } = false;
     }
 }

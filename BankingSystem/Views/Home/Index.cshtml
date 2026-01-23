@@ -2,7 +2,49 @@
     ViewData["Title"] = "Home Page";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<section class="py-5 text-center bg-light rounded-3 mb-5 shadow-sm">
+    <div class="container py-5">
+        <h1 class="display-4 fw-bold text-dark">Welcome To Bank</h1>
+        <p class="col-lg-8 mx-auto fs-5 text-muted">
+            Secure, fast, and reliable banking at your fingertips. Join thousands of users who trust us with their financial future.
+        </p>
+        <div class="d-grid gap-2 d-sm-flex justify-content-sm-center mt-4">
+            <a asp-controller="Account" asp-action="Register" class="btn btn-primary btn-lg px-4 gap-3">Open an Account</a>
+            <a asp-controller="Home" asp-action="About" class="btn btn-outline-secondary btn-lg px-4">Learn More</a>
+        </div>
+    </div>
+</section>
+
+<div class="container mb-5">
+    <div class="row g-4 py-5 row-cols-1 row-cols-lg-3">
+        <div class="feature col text-center">
+            <div class="feature-icon d-inline-flex align-items-center justify-content-center bg-primary bg-gradient text-white fs-2 mb-3 rounded-circle" style="width: 4rem; height: 4rem;">
+                <i class="bi bi-shield-check"></i> 🏦
+            </div>
+            <h3 class="fs-4">Secure Storage</h3>
+            <p>Your funds are protected by multi-layer encryption and world-class security protocols.</p>
+        </div>
+        <div class="feature col text-center">
+            <div class="feature-icon d-inline-flex align-items-center justify-content-center bg-primary bg-gradient text-white fs-2 mb-3 rounded-circle" style="width: 4rem; height: 4rem;">
+                <i class="bi bi-speedometer2"></i> ⚡
+            </div>
+            <h3 class="fs-4">Instant Transfers</h3>
+            <p>Send money to anyone, anywhere in the world, instantly with zero hidden fees.</p>
+        </div>
+        <div class="feature col text-center">
+            <div class="feature-icon d-inline-flex align-items-center justify-content-center bg-primary bg-gradient text-white fs-2 mb-3 rounded-circle" style="width: 4rem; height: 4rem;">
+                <i class="bi bi-phone"></i> 📱
+            </div>
+            <h3 class="fs-4">Mobile Banking</h3>
+            <p>Manage your expenses and track your savings on the go with our dedicated mobile app.</p>
+        </div>
+    </div>
 </div>
+
+<section class="py-5 text-center text-white bg-dark rounded-3">
+    <div class="container">
+        <h2 class="fw-bold">Ready to take control of your money?</h2>
+        <p class="lead mb-4">It only takes 5 minutes to set up your online profile.</p>
+        <a asp-controller="Account" asp-action="Login" class="btn btn-outline-light btn-lg px-5">Login Now</a>
+    </div>
+</section>

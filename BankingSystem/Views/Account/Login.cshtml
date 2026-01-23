@@ -1,17 +1,51 @@
 ﻿@model BankingSystem.ViewModel.LoginViewModel
 
-<form asp-controller="Account" " asp-action="Login" method="post">
-    <input type="hidden" asp-for="ReturnUrl" />
+<div class="container d-flex justify-content-center align-items-center" style="min-height: 75vh;">
+    <div class="card shadow border-0" style="width: 100%; max-width: 420px;">
+        <div class="card-body p-5">
+            
+            <div class="text-center mb-4">
+                <h2 class="fw-bold">Login</h2>
+                <p class="text-muted">Enter your credentials to continue</p>
+            </div>
 
-    <div class="mb-3">
-        <label for="exampleFormControlInput1" class="form-label" asp-for="Email"></label>
-        <input asp-for="Email" type="email" class="form-control" id="exampleFormControlInput1">
-        <span asp-validation-for="Email" class="text-danger"></span>
+            @* Bootstrap Alert for Validation *@
+            @if (!ViewData.ModelState.IsValid && ViewData.ModelState["Registro"]?.Errors.Count > 0)
+            {
+                <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center" role="alert">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-exclamation-triangle-fill flex-shrink-0 me-2" viewBox="0 0 16 16">
+                        <path d="M8.982 1.566a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767L8.982 1.566zM8 5c.535 0 .954.462.9.995l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 5.995A.905.905 0 0 1 8 5zm.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/>
+                    </svg>
+                    <div>
+                        @Html.ValidationMessage("Registro")
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+
+            <form asp-controller="Account" asp-action="Login" method="post">
+                <input type="hidden" asp-for="ReturnUrl" />
+
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label fw-semibold"></label>
+                    <input asp-for="Email" class="form-control" />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Password" class="form-label fw-semibold"></label>
+                    <input asp-for="Password" type="password" class="form-control" />
+                    <span asp-validation-for="Password" class="text-danger small"></span>
+                </div>
+
+                <div class="d-grid mt-4">
+                    <button type="submit" class="btn btn-primary btn-lg">Login</button>
+                </div>
+            </form>
+
+            <div class="text-center mt-4">
+                <p class="mb-0 text-muted small">Don't have an account? <a asp-action="Register" class="fw-bold text-decoration-none text-primary">Sign up</a></p>
+            </div>
+        </div>
     </div>
-    <div class="mb-3">
-        <label for="exampleFormControlInput1" class="form-label" asp-for="Password"></label>
-        <input asp-for="Password" type="password" class="form-control" id="exampleFormControlInput1">
-        <span asp-validation-for="Password" class="text-danger"></span>
-    </div>
-    <button type="submit" class="btn btn-secondary">Entrar</button>
-</form>
+</div>
