@@ -51,7 +51,7 @@ namespace BankingSystem.Controllers
             {
                 if (string.IsNullOrEmpty(loginVM.ReturnUrl))
                 {
-                    return RedirectToAction("Index", "Home");
+                    return RedirectToAction("AllAccounts", "Dashboard");
                 }
                 return Redirect(loginVM.ReturnUrl);
             }
@@ -99,7 +99,7 @@ namespace BankingSystem.Controllers
 
             if (result.Succeeded)
             {
-                return RedirectToAction("Index", "Home");
+                return RedirectToAction("Login", "Account");
             }
             else
             {

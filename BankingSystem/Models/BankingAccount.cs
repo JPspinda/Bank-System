@@ -7,11 +7,11 @@ namespace BankingSystem.Models
     {
         public int BankingAccountId { get; set; }
         public string UserId { get; set; }
-        public int AccountNumber { get; set; }
+        public int AccountNumber { get; set; } = new Random().Next(100000000, 999999999);
         public AccountType AccountType { get; set; }
 
         [Column(TypeName = "decimal(18,2)")]
-        public decimal Balance { get; set; }
-        public bool IsActive { get; set; } = false;
+        public decimal Balance { get; set; } = 0;
+        public bool IsActive { get; set; } = true;
     }
 }

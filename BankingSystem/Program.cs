@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using BankingSystem.Data;
 using BankingSystem.Models;
+using BankingSystem.Repositories.Interfaces;
+using BankingSystem.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -24,6 +26,8 @@ builder.Services.Configure<IdentityOptions>(options =>
     options.Password.RequiredLength = 8;
     options.Password.RequiredUniqueChars = 0;
 });
+
+builder.Services.AddTransient<IBankAccountRepositorie, BankAccountRepositorie>();
 
 builder.Services.AddControllersWithViews();
 
