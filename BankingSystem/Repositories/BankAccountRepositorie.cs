@@ -84,5 +84,50 @@ namespace BankingSystem.Repositories
             _transactionRepositorie.CreateTransaction(transaction);
             _context.SaveChanges();
         }
+
+        public void Withdraw(int bankAccountId, Transaction transaction)
+        {
+            var account = GetAccountById(bankAccountId);
+
+            if (account == null)
+            {
+                throw new AccountException($"ID account {bankAccountId} does not exist in the system.");
+            }
+            if (account.IsActive == false)
+            {
+                throw new AccountException($"ID account {bankAccountId} is disabled.");
+            }
+            if(account.Balance + account.CreditLimit < transaction.Amount)
+            {
+                throw new AccountException($"Insufficient funds for withdrawal from account ID {bankAccountId}.");
+            }
+
+            if (account.AccountType == AccountType.Savings)
+            {
+                transaction.PaymentType = PaymentType.DebitCard;
+                account.Balance -= transaction.Amount;
+                account.Transactions.Add(transaction);
+                _transactionRepositorie.CreateTransaction(transaction);
+                _context.SaveChanges();
+            }
+            
+            if(account.AccountType == AccountType.Checking)
+            {
+                if (transaction.PaymentType == PaymentType.DebitCard)
+                {
+                    account.Balance -= transaction.Amount;
+                    account.Transactions.Add(transaction);
+                    _transactionRepositorie.CreateTransaction(transaction);
+                    _context.SaveChanges();
+                }
+                else if (transaction.PaymentType == PaymentType.CreditCard)
+                {
+                    account.CreditLimit -= transaction.Amount;
+                    account.Transactions.Add(transaction);
+                    _transactionRepositorie.CreateTransaction(transaction);
+                    _context.SaveChanges();
+                }
+            }  
+        }
     }
 }

@@ -13,5 +13,7 @@ namespace BankingSystem.Repositories.Interfaces
         void DisableAccount(int accountId);
 
         void Deposit(int bankAccountId, Transaction transaction);
+
+        void Withdraw(int bankAccountId, Transaction transaction);
     }
 }

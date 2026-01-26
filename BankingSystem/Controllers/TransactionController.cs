@@ -1,4 +1,5 @@
 ﻿using BankingSystem.Enums;
+using BankingSystem.Exceptions;
 using BankingSystem.Models;
 using BankingSystem.Repositories.Interfaces;
 using Microsoft.AspNetCore.Identity;
@@ -25,11 +26,17 @@ namespace BankingSystem.Controllers
             _signInManager = signInManager;
         }
 
-        public IActionResult Deposit(int bankAccountId)
+        public IActionResult Index(int bankAccountId)
         {
-            ViewBag.BankAccountId = bankAccountId;
+            var transactions = _bankAccountRepositorie.GetAccountById(bankAccountId);
+            return View(transactions);
+        }
 
-            return View();
+        public IActionResult AllTransactions(int bankingAccountId)
+        {
+            var transactions = _transactionRepositorie.GetAllTransaction(bankingAccountId);
+            ViewBag.BankingAccountId = bankingAccountId;
+            return View(transactions);
         }
 
         [HttpPost]
@@ -38,9 +45,29 @@ namespace BankingSystem.Controllers
             transaction.BankingAccountId = bankAccountId;
             transaction.TransactionType = TransactionType.Deposit;
             transaction.TransactionDate = DateTime.Now;
+            transaction.PaymentType = PaymentType.Cash;
 
             _bankAccountRepositorie.Deposit(transaction.BankingAccountId, transaction);
             return RedirectToAction("BankAccount", "Dashboard", new { bankAccountId = transaction.BankingAccountId });
+        }
+
+        [HttpPost]
+        public IActionResult Withdraw(int bankAccountId, Transaction transaction)
+        {
+            try
+            {
+                transaction.BankingAccountId = bankAccountId;
+                transaction.TransactionType = TransactionType.Withdraw;
+                transaction.TransactionDate = DateTime.Now;
+
+                _bankAccountRepositorie.Withdraw(transaction.BankingAccountId, transaction);
+                return RedirectToAction("BankAccount", "Dashboard", new { bankAccountId = transaction.BankingAccountId });
+            }
+            catch (AccountException ex)
+            {
+                ModelState.AddModelError("Exception", ex.Message);
+                return RedirectToAction("Index", "Transaction", new { bankAccountId = transaction.BankingAccountId });
+            }
         }
     }
 }
