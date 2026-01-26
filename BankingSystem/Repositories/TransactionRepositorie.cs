@@ -38,7 +38,6 @@ namespace BankingSystem.Repositories
         public void CreateTransaction(Transaction transaction)
         {
             _context.Transactions.Add(transaction);
-            _context.SaveChanges();
         }
     }
 }

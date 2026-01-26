@@ -1,0 +1,154 @@
+﻿@model List<BankingSystem.Models.BankingAccount>;
+@using BankingSystem.Enums
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            @if (!ViewData.ModelState.IsValid && ViewData.ModelState["Exception"]?.Errors.Count > 0)
+            {
+                <div class="alert alert-warning alert-dismissible fade show border-0 shadow-sm mb-4" role="alert">
+                    <i class="bi bi-exclamation-circle-fill me-2"></i>
+                    <strong>Action Required:</strong> @Html.ValidationMessage("Exception")
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+            else
+            {
+                <div class="text-center mb-4">
+                    <div class="avatar-circle mb-3">
+                        <i class="bi bi-person-fill fs-1 text-primary"></i>
+                    </div>
+                    <h3 class="fw-bold">Send money to @ViewBag.UserName</h3>
+                    <p class="text-muted">Select which account you'd like to transfer to:</p>
+                </div>
+
+                @if (!Model.Any())
+                {
+                    <div class="alert alert-warning border-0 shadow-sm text-center">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        This user doesn't have any active accounts.
+                    </div>
+                }
+                else
+                {
+                    <div class="list-group shadow-sm rounded-4 overflow-hidden border-0">
+                        @foreach (var account in Model)
+                        {
+                            if (account.IsActive)
+                            {
+                                <div class="list-group-item list-group-item-action border-0 py-3 px-4 mb-1" data-bs-toggle="modal" data-bs-target="#staticBackdrop">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="mb-0 fw-bold">@account.AccountType Account</h6>
+                                            <small class="text-muted">No. @account.AccountNumber</small>
+                                        </div>
+                                        <i class="bi bi-chevron-right text-primary"></i>
+                                    </div>
+                                </div>
+
+                                <div class="modal fade" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+                                    <div class="modal-dialog">
+                                        <div class="modal-content">
+                                            <div class="modal-body">
+                                                <form asp-action="Transfer" method="post">
+                                                    @* Hidden IDs for the POST action *@
+                                                    <input type="hidden" name="fromBankAccountId" value="@ViewBag.SenderAccountId" />
+                                                    <input type="hidden" name="toBankAccountId" value="@account.BankingAccountId" />
+
+                                                    <div class="d-flex justify-content-between align-items-center mb-5 px-3">
+                                                        <div class="text-center">
+                                                            <div class="rounded-circle bg-light p-3 mb-2 shadow-sm">
+                                                                <i class="bi bi-wallet2 text-primary fs-3"></i>
+                                                            </div>
+                                                            <small class="text-muted d-block">From</small>
+                                                            <span class="fw-bold">My Account</span>
+                                                        </div>
+
+                                                        <div class="flex-grow-1 border-top border-2 border-dashed mx-3 opacity-25"></div>
+
+                                                        <div class="text-center">
+                                                            <div class="rounded-circle bg-primary bg-opacity-10 p-3 mb-2 shadow-sm">
+                                                                <i class="bi bi-person-check-fill text-primary fs-3"></i>
+                                                            </div>
+                                                            <small class="text-muted d-block">To</small>
+                                                            <span class="fw-bold">@account.AccountNumber</span>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="mb-4">
+                                                        <label class="form-label fw-bold text-uppercase small text-muted">Amount to Send</label>
+                                                        <div class="input-group input-group-lg">
+                                                            <span class="input-group-text bg-white border-end-0 text-muted">$</span>
+                                                            <input name="amount" type="number" step="0.01" class="form-control border-start-0 ps-0 fw-bold"
+                                                                   placeholder="0.00" required autofocus />
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="mb-4">
+                                                        <label class="form-label fw-bold text-uppercase small text-muted">Payment Method</label>
+                                                        <select name="paymentType" class="form-select form-select-lg" required>
+                                                            <option value="" selected disabled>Select card...</option>
+                                                            @foreach (var type in Enum.GetValues(typeof(PaymentType)))
+                                                            {
+                                                                <option value="@type">@type Card</option>
+                                                            }
+                                                        </select>
+                                                    </div>
+
+                                                    <div class="alert alert-light border-0 rounded-3 mb-4">
+                                                        <div class="d-flex">
+                                                            <i class="bi bi-shield-lock-fill text-success me-3 fs-4"></i>
+                                                            <small class="text-muted">
+                                                                Transferring to <strong>@account.AccountType Account</strong>.
+                                                                Funds will be moved immediately upon confirmation.
+                                                            </small>
+                                                        </div>
+                                                    </div>
+
+                                                    <button type="submit" class="btn btn-primary btn-lg w-100 py-3 rounded-3 fw-bold shadow">
+                                                        Send Money Now
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        }
+
+                    </div>
+                }
+            }
+
+
+            <div class="text-center mt-4">
+                <a asp-controller="Dashboard" asp-action="AllAccounts" class="btn btn-link text-muted">
+                    Cancel and go back
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .avatar-circle {
+        width: 80px;
+        height: 80px;
+        background-color: #e7f1ff;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .list-group-item {
+        background-color: #fff;
+        transition: transform 0.2s;
+    }
+
+        .list-group-item:hover {
+            background-color: #f8f9fa;
+            transform: scale(1.02);
+            z-index: 1;
+        }
+</style>

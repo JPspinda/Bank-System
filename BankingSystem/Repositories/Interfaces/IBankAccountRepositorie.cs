@@ -15,5 +15,7 @@ namespace BankingSystem.Repositories.Interfaces
         void Deposit(int bankAccountId, Transaction transaction);
 
         void Withdraw(int bankAccountId, Transaction transaction);
+
+        void Transfer(int fromBankAccountId, int toBankAccountId, Transaction fromTransaction, Transaction toTransaction);
     }
 }

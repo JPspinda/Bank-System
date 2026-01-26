@@ -104,6 +104,11 @@ namespace BankingSystem.Repositories
 
             if (account.AccountType == AccountType.Savings)
             {
+                if(account.Balance < transaction.Amount)
+                {
+                    throw new AccountException($"Insufficient funds in balance for withdrawal from account ID {bankAccountId}.");
+                }
+
                 transaction.PaymentType = PaymentType.DebitCard;
                 account.Balance -= transaction.Amount;
                 account.Transactions.Add(transaction);
@@ -113,8 +118,13 @@ namespace BankingSystem.Repositories
             
             if(account.AccountType == AccountType.Checking)
             {
-                if (transaction.PaymentType == PaymentType.DebitCard)
+                if (transaction.PaymentType == PaymentType.DebitCard || transaction.PaymentType == PaymentType.Cash)
                 {
+                    if(account.Balance < transaction.Amount)
+                    {
+                        throw new AccountException($"Insufficient funds in balance for withdrawal from account ID {bankAccountId} using Debit Card.");
+                    }
+
                     account.Balance -= transaction.Amount;
                     account.Transactions.Add(transaction);
                     _transactionRepositorie.CreateTransaction(transaction);
@@ -122,12 +132,55 @@ namespace BankingSystem.Repositories
                 }
                 else if (transaction.PaymentType == PaymentType.CreditCard)
                 {
+                    if(account.CreditLimit < transaction.Amount)
+                    {
+                        throw new AccountException($"Insufficient credit limit for withdrawal from account ID {bankAccountId} using Credit Card.");
+                    }
+
                     account.CreditLimit -= transaction.Amount;
                     account.Transactions.Add(transaction);
                     _transactionRepositorie.CreateTransaction(transaction);
                     _context.SaveChanges();
                 }
             }  
+        }
+
+        public void Transfer(int fromBankAccountId, int toBankAccountId, Transaction fromTransaction, Transaction toTransaction)
+        {
+            var fromAccount = GetAccountById(fromBankAccountId);
+            var toAccount = GetAccountById(toBankAccountId);
+            if(fromAccount == null)
+            {
+                throw new AccountException($"ID account {fromBankAccountId} does not exist in the system.");
+            }
+            if(toAccount == null)
+            {
+                throw new AccountException($"ID account {toBankAccountId} does not exist in the system.");
+            }
+            if(fromAccount.IsActive == false)
+            {
+                throw new AccountException($"ID account {fromBankAccountId} is disabled.");
+            }
+            if(toAccount.IsActive == false)
+            {
+                throw new AccountException($"ID account {toBankAccountId} is disabled.");
+            }
+            if(fromAccount.BankingAccountId == toAccount.BankingAccountId)
+            {
+                throw new AccountException("Cannot transfer to the same account.");
+            }
+            if (fromAccount.Balance + fromAccount.CreditLimit < fromTransaction.Amount)
+            {
+                throw new AccountException($"Insufficient funds for transfer from account ID {fromBankAccountId}.");
+            }
+            fromAccount.Balance -= fromTransaction.Amount;
+            toAccount.Balance += toTransaction.Amount;
+
+            fromAccount.Transactions.Add(fromTransaction);
+            toAccount.Transactions.Add(toTransaction);
+            _transactionRepositorie.CreateTransaction(fromTransaction);
+            _transactionRepositorie.CreateTransaction(toTransaction);
+            _context.SaveChanges();
         }
     }
 }

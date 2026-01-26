@@ -28,8 +28,18 @@ namespace BankingSystem.Controllers
 
         public IActionResult Index(int bankAccountId)
         {
-            var transactions = _bankAccountRepositorie.GetAccountById(bankAccountId);
-            return View(transactions);
+            try
+            {
+                var account = _bankAccountRepositorie.GetAccountById(bankAccountId);
+                return View(account);
+            }
+            catch (AccountException ex)
+            {
+                ModelState.AddModelError("Exception", ex.Message);
+                // Return an empty or minimal model so view can render safely
+                var fallback = new BankingAccount { BankingAccountId = bankAccountId };
+                return View(fallback);
+            }
         }
 
         public IActionResult AllTransactions(int bankingAccountId)
@@ -67,6 +77,55 @@ namespace BankingSystem.Controllers
             {
                 ModelState.AddModelError("Exception", ex.Message);
                 return RedirectToAction("Index", "Transaction", new { bankAccountId = transaction.BankingAccountId });
+            }
+        }
+
+        public IActionResult Transfer(int bankAccountId, string email)
+        {
+            var user = _userManager.FindByEmailAsync(email);
+
+            if(user.Result == null)
+            {
+                ModelState.AddModelError("Exception", "User not found");
+                return View();
+            }
+
+            var accounts = _bankAccountRepositorie.GetAllAccountsByUser(Guid.Parse(user.Result.Id));
+
+            ViewBag.SenderAccountId = bankAccountId;
+            ViewBag.UserName = user.Result.Name + " " + user.Result.Surname;
+
+            return View(accounts);
+        }
+
+        [HttpPost]
+        public IActionResult Transfer(int fromBankAccountId, int toBankAccountId, decimal amount, PaymentType paymentType)
+         {
+            try
+            {
+                var fromTransaction = new Transaction
+                {
+                    BankingAccountId = fromBankAccountId,
+                    TransactionType = TransactionType.Transfer,
+                    TransactionDate = DateTime.Now,
+                    Amount = amount,
+                    PaymentType = paymentType
+                };
+                var toTransaction = new Transaction
+                {
+                    BankingAccountId = toBankAccountId,
+                    TransactionType = TransactionType.Transfer,
+                    TransactionDate = DateTime.Now,
+                    Amount = amount,
+                    PaymentType = paymentType
+                };
+                _bankAccountRepositorie.Transfer(fromBankAccountId, toBankAccountId, fromTransaction, toTransaction);
+                return RedirectToAction("BankAccount", "Dashboard", new { bankAccountId = fromBankAccountId });
+            }
+            catch (AccountException ex)
+            {
+                ModelState.AddModelError("Exception", ex.Message);
+                return RedirectToAction("Index", "Transaction", new { bankAccountId = fromBankAccountId });
             }
         }
     }

@@ -98,9 +98,29 @@
                 <tbody>
                     @foreach (var transaction in Model.OrderByDescending(t => t.TransactionDate))
                     {
-                        string textColor = transaction.TransactionType == TransactionType.Deposit ? "text-success" : "text-danger";
-                        string iconClass = transaction.TransactionType == TransactionType.Deposit ? "bi-cash-stack" : "bi-credit-card";
-                        string iconBg = transaction.TransactionType == TransactionType.Deposit ? "bg-success-subtle" : "bg-danger-subtle";
+                        string textColor = "text-muted";
+                        string iconClass = "bi-dot";
+                        string iconBg = "bg-light";
+
+                        switch (transaction.TransactionType)
+                        {
+                            case TransactionType.Deposit:
+                                textColor = "text-success";
+                                iconClass = "bi-cash-stack";
+                                iconBg = "bg-success-subtle";
+                                break;
+                            case TransactionType.Withdraw:
+                                textColor = "text-danger";
+                                iconClass = "bi-dash-circle";
+                                iconBg = "bg-danger-subtle";
+                                break;
+                            case TransactionType.Transfer:
+                                textColor = "text-primary"; 
+                                iconClass = "bi-arrow-left-right";
+                                iconBg = "bg-primary-subtle";
+                                break;
+                        }
+
                         string badgeClass = transaction.PaymentType == PaymentType.CreditCard ? "border-warning text-warning" : "border-info text-info";
 
                         <tr>
@@ -137,7 +157,6 @@
 
 @section Scripts {
     <script>
-        // Simple client-side search filter
         document.getElementById('transactionSearch').addEventListener('keyup', function() {
             let filter = this.value.toLowerCase();
             let rows = document.querySelectorAll('#transactionsTable tbody tr');

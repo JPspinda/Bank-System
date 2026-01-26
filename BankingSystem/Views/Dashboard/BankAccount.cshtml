@@ -163,21 +163,36 @@
                                     <i class="bi bi-arrow-left-right me-3 fs-4"></i>
                                     <div>
                                         <div class="fw-bold text-white">Move Money</div>
-                                        <div class="small opacity-75 text-white">Deposit, Withdraw, or Transfer</div>
+                                        <div class="small opacity-75 text-white">Deposit, Withdraw or Transfer</div>
                                     </div>
                                 </button>
                             </a>
 
-                            <form method="post" asp-controller="Dashboard" asp-action="DisableAccount">
-                                <input type="hidden" name="bankAccountId" value="@Model.BankingAccountId" />
-                                <button type="submit" class="btn btn-outline-danger btn-lg py-3 rounded-3 text-start d-flex align-items-center w-100">
-                                    <i class="bi bi-slash-circle me-3 fs-4"></i>
-                                    <div>
-                                        <div class="fw-bold">Freeze Card</div>
-                                        <div class="small text-muted">Disable account temporarily</div>
+                            <button class="btn btn-outline-danger btn-lg py-3 rounded-3 text-start d-flex align-items-center w-100" data-bs-toggle="modal" data-bs-target="#exampleModal">
+                                <i class="bi bi-slash-circle me-3 fs-4"></i>
+                                <div>
+                                    <div class="fw-bold">Freeze Card</div>
+                                    <div class="small text-muted">Disable account temporarily</div>
+                                </div>
+                            </button>
+
+                            <!-- Modal -->
+                            <div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                                <div class="modal-dialog">
+                                    <div class="modal-content">
+                                        <div class="modal-body">
+                                            Are you sure you want to disable this account?
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                            <form method="post" asp-controller="Dashboard" asp-action="DisableAccount">
+                                                <input type="hidden" name="bankAccountId" value="@Model.BankingAccountId" />
+                                                <button type="submit" class="btn btn-danger">Disable</button>
+                                            </form>
+                                        </div>
                                     </div>
-                                </button>
-                            </form>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
