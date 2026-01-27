@@ -36,9 +36,8 @@ namespace BankingSystem.Controllers
             catch (AccountException ex)
             {
                 ModelState.AddModelError("Exception", ex.Message);
-                // Return an empty or minimal model so view can render safely
                 var fallback = new BankingAccount { BankingAccountId = bankAccountId };
-                return View(fallback);
+                return RedirectToAction("BankAccount", "Dashboard", fallback);
             }
         }
 
@@ -76,7 +75,7 @@ namespace BankingSystem.Controllers
             catch (AccountException ex)
             {
                 ModelState.AddModelError("Exception", ex.Message);
-                return RedirectToAction("Index", "Transaction", new { bankAccountId = transaction.BankingAccountId });
+                return RedirectToAction("BankAccount", "Dashboard", new { bankAccountId = transaction.BankingAccountId });
             }
         }
 

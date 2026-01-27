@@ -173,8 +173,29 @@ namespace BankingSystem.Repositories
             {
                 throw new AccountException($"Insufficient funds for transfer from account ID {fromBankAccountId}.");
             }
-            fromAccount.Balance -= fromTransaction.Amount;
-            toAccount.Balance += toTransaction.Amount;
+
+            if(fromTransaction.PaymentType == PaymentType.DebitCard || fromTransaction.PaymentType == PaymentType.Cash)
+            {
+                if(fromAccount.Balance < fromTransaction.Amount)
+                {
+                    throw new AccountException($"Insufficient funds in balance for transfer from account ID {fromBankAccountId} using Debit Card.");
+                }
+                fromAccount.Balance -= fromTransaction.Amount;
+                toAccount.Balance += toTransaction.Amount;
+            }
+            else if(fromTransaction.PaymentType == PaymentType.CreditCard)
+            {
+                if(fromAccount.CreditLimit < fromTransaction.Amount)
+                {
+                    throw new AccountException($"Insufficient credit limit for transfer from account ID {fromBankAccountId} using Credit Card.");
+                }
+                if(fromAccount.AccountType != AccountType.Checking)
+                {
+                    throw new AccountException($"Only Checking accounts can use Credit Card for transfers. Account ID {fromBankAccountId} is not Checking.");
+                }
+                fromAccount.CreditLimit -= fromTransaction.Amount;
+                toAccount.Balance += toTransaction.Amount;
+            }
 
             fromAccount.Transactions.Add(fromTransaction);
             toAccount.Transactions.Add(toTransaction);

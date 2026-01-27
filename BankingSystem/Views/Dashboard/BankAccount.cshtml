@@ -1,6 +1,10 @@
 ﻿@using BankingSystem.Enums;
 @model BankingSystem.Models.BankingAccount
 
+@{
+    ViewData["Title"] = "Account";
+}
+
 <div class="container py-4">
     <nav aria-label="breadcrumb" class="mb-4">
         <a asp-controller="Dashboard" asp-action="AllAccounts" class="text-decoration-none text-muted small">
@@ -8,7 +12,6 @@
         </a>
     </nav>
 
-    @* Alert for Exceptions (e.g., Insufficient Funds) *@
     @if (!ViewData.ModelState.IsValid && ViewData.ModelState["Exception"]?.Errors.Count > 0)
     {
         <div class="alert alert-warning alert-dismissible fade show border-0 shadow-sm mb-4" role="alert">
@@ -51,14 +54,12 @@
                     </div>
                 </div>
 
-                @* Recent Activity Card *@
                 <div class="card border-0 shadow-sm rounded-4">
                     <div class="card-header bg-transparent border-0 pt-4 px-4 d-flex justify-content-between align-items-center">
                         <h5 class="fw-bold mb-0">Recent Activity</h5>
                         <a asp-controller="Transaction" asp-action="AllTransactions" asp-route-bankingAccountId="@Model.BankingAccountId" class="btn btn-sm btn-light rounded-pill px-3">View All</a>
                     </div>
                     <div class="card-body p-0">
-                        @* Removed padding for a flush table look *@
                         @if (Model.Transactions == null || !Model.Transactions.Any())
                         {
                             <div class="text-center py-5">
@@ -80,7 +81,6 @@
                                     <tbody>
                                         @foreach (var transaction in Model.Transactions.OrderByDescending(t => t.TransactionDate).Take(5))
                                         {
-                                            // Define styles based on Transaction Type
                                             string textColor = "text-dark";
                                             string iconClass = "bi-question-circle";
                                             string iconBg = "bg-light";
@@ -109,7 +109,6 @@
                                                     break;
                                             }
 
-                                            // Define Badge style for Payment Type
                                             string badgeClass = transaction.PaymentType == PaymentType.CreditCard
                                             ? "border-warning text-warning"
                                             : "border-info text-info";
@@ -125,7 +124,6 @@
                                                             <div class="d-flex align-items-center gap-2">
                                                                 <span class="small text-muted">@transaction.TransactionType</span>
 
-                                                                @* Payment Type Badge - Now clearly visible for Deposits too *@
                                                                 <span class="badge rounded-pill border @badgeClass fw-normal" style="font-size: 0.7rem;">
                                                                     <i class="bi @(transaction.PaymentType == PaymentType.CreditCard ? "bi-credit-card" : "bi-credit-card-2-front") me-1"></i>
                                                                     @transaction.PaymentType
@@ -150,14 +148,12 @@
                 </div>
             </div>
 
-            @* Update the Quick Actions Sidebar *@
             <div class="col-lg-4">
                 <div class="card border-0 shadow-sm rounded-4">
                     <div class="card-body p-4">
                         <h5 class="fw-bold mb-4">Operations</h5>
 
                         <div class="d-grid gap-3">
-                            @* This now leads to the central Transaction page *@
                             <a asp-controller="Transaction" asp-action="Index" asp-route-bankAccountId="@Model.BankingAccountId" class="text-decoration-none">
                                 <button class="btn btn-primary btn-lg py-3 rounded-3 text-start d-flex align-items-center w-100">
                                     <i class="bi bi-arrow-left-right me-3 fs-4"></i>
@@ -176,20 +172,38 @@
                                 </div>
                             </button>
 
-                            <!-- Modal -->
                             <div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-                                <div class="modal-dialog">
-                                    <div class="modal-content">
-                                        <div class="modal-body">
-                                            Are you sure you want to disable this account?
+                                <div class="modal-dialog modal-dialog-centered">
+                                    <div class="modal-content border-0 shadow-lg">
+
+                                        <div class="modal-header border-0 pb-0">
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                                         </div>
-                                        <div class="modal-footer">
-                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                                            <form method="post" asp-controller="Dashboard" asp-action="DisableAccount">
+
+                                        <div class="modal-body text-center pb-4">
+                                            <div class="mb-3">
+                                                <i class="bi bi-exclamation-octagon text-danger" style="font-size: 3rem;"></i>
+                                            </div>
+
+                                            <h4 class="fw-bold">Disable Account?</h4>
+                                            <p class="text-muted mx-3">
+                                                You are about to disable this account. This will restrict access and pending transactions might be affected.
+                                            </p>
+                                        </div>
+
+                                        <div class="modal-footer border-0 d-flex justify-content-center gap-2 pb-4">
+                                            <button type="button" class="btn btn-light fw-semibold px-4 py-2" data-bs-dismiss="modal">
+                                                No, keep it
+                                            </button>
+
+                                            <form method="post" asp-controller="Dashboard" asp-action="DisableAccount" class="m-0">
                                                 <input type="hidden" name="bankAccountId" value="@Model.BankingAccountId" />
-                                                <button type="submit" class="btn btn-danger">Disable</button>
+                                                <button type="submit" class="btn btn-danger fw-bold px-4 py-2 shadow-sm">
+                                                    Yes, disable account
+                                                </button>
                                             </form>
                                         </div>
+
                                     </div>
                                 </div>
                             </div>

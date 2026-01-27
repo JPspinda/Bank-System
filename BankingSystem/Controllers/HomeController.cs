@@ -26,7 +26,6 @@ namespace BankingSystem.Controllers
         {
             if (User.Identity.IsAuthenticated)
             {
-                // Redireciona para a página do Dashboard, por exemplo
                 return RedirectToAction("AllAccounts", "Dashboard");
             }
 

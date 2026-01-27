@@ -1,5 +1,9 @@
 ﻿@model BankingSystem.ViewModel.LoginViewModel
 
+@{
+    ViewData["Title"] = "Register";
+}
+
 <div class="container d-flex justify-content-center align-items-center py-5">
     <div class="card shadow border-0" style="width: 100%; max-width: 500px;">
         <div class="card-body p-5">
@@ -9,7 +13,6 @@
                 <p class="text-muted">Fill in your details to join our bank</p>
             </div>
 
-            @* Alert for General Errors (like 'Registro' error) *@
             @if (!ViewData.ModelState.IsValid && ViewData.ModelState["Registro"]?.Errors.Count > 0)
             {
                 <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center" role="alert">

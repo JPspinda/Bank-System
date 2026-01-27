@@ -1,6 +1,10 @@
 ﻿@model List<BankingSystem.Models.BankingAccount>;
 @using BankingSystem.Enums
 
+@{
+    ViewData["Title"] = "Transafer";
+}
+
 <div class="container py-5">
     <div class="row justify-content-center">
         <div class="col-md-6">
@@ -51,7 +55,6 @@
                                         <div class="modal-content">
                                             <div class="modal-body">
                                                 <form asp-action="Transfer" method="post">
-                                                    @* Hidden IDs for the POST action *@
                                                     <input type="hidden" name="fromBankAccountId" value="@ViewBag.SenderAccountId" />
                                                     <input type="hidden" name="toBankAccountId" value="@account.BankingAccountId" />
 
@@ -105,9 +108,15 @@
                                                         </div>
                                                     </div>
 
-                                                    <button type="submit" class="btn btn-primary btn-lg w-100 py-3 rounded-3 fw-bold shadow">
-                                                        Send Money Now
-                                                    </button>
+                                                    <div class="d-flex gap-3">
+                                                        <button type="button" class="btn btn-secondary btn-lg py-3 rounded-3 fw-bold flex-grow-1" data-bs-dismiss="modal">
+                                                            Close
+                                                        </button>
+
+                                                        <button type="submit" class="btn btn-primary btn-lg py-3 rounded-3 fw-bold shadow flex-grow-1">
+                                                            Send Money Now
+                                                        </button>
+                                                    </div>
                                                 </form>
                                             </div>
                                         </div>

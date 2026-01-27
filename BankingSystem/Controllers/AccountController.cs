@@ -39,14 +39,13 @@ namespace BankingSystem.Controllers
 
             var user = await _userManager.FindByEmailAsync(loginVM.Email);
 
-            // Diagnóstico rápido antes de chamar PasswordSignInAsync
             if (user == null)
             {
                 ModelState.AddModelError("Registro", "User not found");
                 return View(loginVM);
             }
 
-            var result = await _signInManager.PasswordSignInAsync(user, loginVM.Password, false, false); //os parâmetros 
+            var result = await _signInManager.PasswordSignInAsync(user, loginVM.Password, false, false); 
             if (result.Succeeded)
             {
                 if (string.IsNullOrEmpty(loginVM.ReturnUrl))
@@ -70,8 +69,6 @@ namespace BankingSystem.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Register(LoginViewModel registroVM)
         {
-
-            // Gera username: primeira letra do nome + sobrenome
             var primeiro = registroVM.Name?.Trim();
             var sobrenome = registroVM.Surname?.Trim();
 
@@ -113,8 +110,7 @@ namespace BankingSystem.Controllers
         [HttpPost]
         public async Task<IActionResult> Logout()
         {
-            //HttpContext.Session.Clear();// Limpa a sessão atual
-            HttpContext.User = null; // Limpa o usuário autenticado no contexto HTTP
+            HttpContext.User = null; 
             await _signInManager.SignOutAsync();
             return RedirectToAction("Index", "Home");
         }
