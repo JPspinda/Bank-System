@@ -23,7 +23,7 @@ namespace BankingSystem.Repositories
 
         public void CreateBankAccount(BankingAccount bankingAccount)
         {
-            if(bankingAccount.AccountType == AccountType.Checking)
+            if(bankingAccount.AccountType is AccountType.Checking)
             {
                 bankingAccount.CreditLimit = 1000;
             }
@@ -47,11 +47,11 @@ namespace BankingSystem.Repositories
                                 .Include(acc => acc.Transactions)
                                 .FirstOrDefault(acc => acc.BankingAccountId == account);
 
-            if(bankingAccount == null)
+            if(bankingAccount is null)
             {
                 throw new AccountException($"ID account {account} does not exist in the system.");
             }
-            if(bankingAccount.IsActive == false)
+            if(bankingAccount.IsActive is false)
             {
                 throw new AccountException($"ID account {account} is disabled.");
             }
@@ -70,11 +70,11 @@ namespace BankingSystem.Repositories
         {
             var account = GetAccountById(bankAccountId);
 
-            if(account == null)
+            if(account is null)
             {
                 throw new AccountException($"ID account {bankAccountId} does not exist in the system.");
             }
-            if(account.IsActive == false)
+            if(account.IsActive is false)
             {
                 throw new AccountException($"ID account {bankAccountId} is disabled.");
             }
@@ -89,11 +89,11 @@ namespace BankingSystem.Repositories
         {
             var account = GetAccountById(bankAccountId);
 
-            if (account == null)
+            if (account is null)
             {
                 throw new AccountException($"ID account {bankAccountId} does not exist in the system.");
             }
-            if (account.IsActive == false)
+            if (account.IsActive is false)
             {
                 throw new AccountException($"ID account {bankAccountId} is disabled.");
             }
@@ -102,7 +102,7 @@ namespace BankingSystem.Repositories
                 throw new AccountException($"Insufficient funds for withdrawal from account ID {bankAccountId}.");
             }
 
-            if (account.AccountType == AccountType.Savings)
+            if (account.AccountType is AccountType.Savings)
             {
                 if(account.Balance < transaction.Amount)
                 {
@@ -116,9 +116,9 @@ namespace BankingSystem.Repositories
                 _context.SaveChanges();
             }
             
-            if(account.AccountType == AccountType.Checking)
+            if(account.AccountType is AccountType.Checking)
             {
-                if (transaction.PaymentType == PaymentType.DebitCard || transaction.PaymentType == PaymentType.Cash)
+                if (transaction.PaymentType is PaymentType.DebitCard || transaction.PaymentType is PaymentType.Cash)
                 {
                     if(account.Balance < transaction.Amount)
                     {
@@ -130,7 +130,7 @@ namespace BankingSystem.Repositories
                     _transactionRepositorie.CreateTransaction(transaction);
                     _context.SaveChanges();
                 }
-                else if (transaction.PaymentType == PaymentType.CreditCard)
+                else if (transaction.PaymentType is PaymentType.CreditCard)
                 {
                     if(account.CreditLimit < transaction.Amount)
                     {
@@ -149,19 +149,19 @@ namespace BankingSystem.Repositories
         {
             var fromAccount = GetAccountById(fromBankAccountId);
             var toAccount = GetAccountById(toBankAccountId);
-            if(fromAccount == null)
+            if(fromAccount is null)
             {
                 throw new AccountException($"ID account {fromBankAccountId} does not exist in the system.");
             }
-            if(toAccount == null)
+            if(toAccount is null)
             {
                 throw new AccountException($"ID account {toBankAccountId} does not exist in the system.");
             }
-            if(fromAccount.IsActive == false)
+            if(fromAccount.IsActive is false)
             {
                 throw new AccountException($"ID account {fromBankAccountId} is disabled.");
             }
-            if(toAccount.IsActive == false)
+            if(toAccount.IsActive is false)
             {
                 throw new AccountException($"ID account {toBankAccountId} is disabled.");
             }
@@ -174,7 +174,7 @@ namespace BankingSystem.Repositories
                 throw new AccountException($"Insufficient funds for transfer from account ID {fromBankAccountId}.");
             }
 
-            if(fromTransaction.PaymentType == PaymentType.DebitCard || fromTransaction.PaymentType == PaymentType.Cash)
+            if(fromTransaction.PaymentType is PaymentType.DebitCard || fromTransaction.PaymentType is PaymentType.Cash)
             {
                 if(fromAccount.Balance < fromTransaction.Amount)
                 {
@@ -183,13 +183,13 @@ namespace BankingSystem.Repositories
                 fromAccount.Balance -= fromTransaction.Amount;
                 toAccount.Balance += toTransaction.Amount;
             }
-            else if(fromTransaction.PaymentType == PaymentType.CreditCard)
+            else if(fromTransaction.PaymentType is PaymentType.CreditCard)
             {
                 if(fromAccount.CreditLimit < fromTransaction.Amount)
                 {
                     throw new AccountException($"Insufficient credit limit for transfer from account ID {fromBankAccountId} using Credit Card.");
                 }
-                if(fromAccount.AccountType != AccountType.Checking)
+                if(fromAccount.AccountType is not AccountType.Checking)
                 {
                     throw new AccountException($"Only Checking accounts can use Credit Card for transfers. Account ID {fromBankAccountId} is not Checking.");
                 }

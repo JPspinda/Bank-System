@@ -27,7 +27,7 @@ namespace BankingSystem.Repositories
             var transaction = _context.Transactions
                 .FirstOrDefault(t => t.TransactionId == transactionId);
 
-            if(transaction == null)
+            if(transaction is null)
             {
                 throw new TransactionNotFoundException($"Transaction with ID {transactionId} not found.");
             }

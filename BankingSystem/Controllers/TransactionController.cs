@@ -49,7 +49,9 @@ namespace BankingSystem.Controllers
         }
 
         [HttpPost]
-        public IActionResult Deposit(int bankAccountId, Transaction transaction)
+        public IActionResult Deposit(
+            int bankAccountId, 
+            Transaction transaction)
         {
             transaction.BankingAccountId = bankAccountId;
             transaction.TransactionType = TransactionType.Deposit;
@@ -61,7 +63,9 @@ namespace BankingSystem.Controllers
         }
 
         [HttpPost]
-        public IActionResult Withdraw(int bankAccountId, Transaction transaction)
+        public IActionResult Withdraw(
+            int bankAccountId, 
+            Transaction transaction)
         {
             try
             {
@@ -79,7 +83,9 @@ namespace BankingSystem.Controllers
             }
         }
 
-        public IActionResult Transfer(int bankAccountId, string email)
+        public IActionResult Transfer(
+            int bankAccountId, 
+            string email)
         {
             var user = _userManager.FindByEmailAsync(email);
 
@@ -98,7 +104,11 @@ namespace BankingSystem.Controllers
         }
 
         [HttpPost]
-        public IActionResult Transfer(int fromBankAccountId, int toBankAccountId, decimal amount, PaymentType paymentType)
+        public IActionResult Transfer(
+            int fromBankAccountId, 
+            int toBankAccountId, 
+            decimal amount, 
+            PaymentType paymentType)
          {
             try
             {
@@ -118,7 +128,11 @@ namespace BankingSystem.Controllers
                     Amount = amount,
                     PaymentType = paymentType
                 };
-                _bankAccountRepositorie.Transfer(fromBankAccountId, toBankAccountId, fromTransaction, toTransaction);
+                _bankAccountRepositorie.Transfer(
+                    fromBankAccountId, 
+                    toBankAccountId, 
+                    fromTransaction, 
+                    toTransaction);
                 return RedirectToAction("BankAccount", "Dashboard", new { bankAccountId = fromBankAccountId });
             }
             catch (AccountException ex)

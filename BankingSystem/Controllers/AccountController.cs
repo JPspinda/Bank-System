@@ -30,7 +30,7 @@ namespace BankingSystem.Controllers
         [HttpPost]
         public async Task<IActionResult> Login(LoginViewModel loginVM)
         {
-            if(loginVM.Email == null)
+            if(loginVM.Email is null)
             {
                 ModelState.AddModelError("Registro", "Please enter with your email");
 
@@ -39,7 +39,7 @@ namespace BankingSystem.Controllers
 
             var user = await _userManager.FindByEmailAsync(loginVM.Email);
 
-            if (user == null)
+            if (user is null)
             {
                 ModelState.AddModelError("Registro", "User not found");
                 return View(loginVM);
